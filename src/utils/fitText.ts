@@ -184,37 +184,13 @@ export async function fitLongNames(html: string, opts?: FitLongNamesOptions): Pr
         continue;
       }
 
-      // Multi-line smart fit (.cg-fit): try wrapping cleanly onto 2 lines at original size first,
-      // then shrink down to 68% in 0.25pt steps until it fits cleanly without overflowing the box.
-      const floorPt = Math.max(5.8, origPt * 0.68);
+      // Names and other text (.cg-fit): never shrink the font. Keep the normal size and let a long
+      // value wrap onto a second (or third) line inside its cell. Only a single unbroken word that is
+      // wider than the cell is broken, so nothing ever leaves the box.
+      el.style.display = '';
       el.style.whiteSpace = 'normal';
-      el.style.overflowWrap = 'normal';
+      el.style.overflowWrap = 'break-word';
       el.style.wordBreak = 'normal';
-      const fitsTwoLines = () => {
-        const px = parseFloat(doc.defaultView?.getComputedStyle(el).fontSize || '') || origPx;
-        const lhRaw = parseFloat(doc.defaultView?.getComputedStyle(el).lineHeight || '');
-        const lh = isFinite(lhRaw) && lhRaw > 0 ? lhRaw : px * 1.3;
-        const lines = Math.ceil(el.getBoundingClientRect().height / lh - 0.15);
-        return (
-          lines <= 2 &&
-          el.scrollWidth <= availWidth + 0.5 &&
-          cell.scrollWidth <= cell.clientWidth + 0.5
-        );
-      };
-
-      let ok = fitsTwoLines();
-      let currPt = origPt;
-      while (!ok && currPt > floorPt) {
-        currPt = Math.max(floorPt, Math.round((currPt - 0.25) * 100) / 100);
-        el.style.fontSize = `${currPt}pt`;
-        ok = fitsTwoLines();
-      }
-      if (!ok) {
-        // Last resort (a single very long unbroken word): allow breaking inside the word so nothing leaves the box
-        el.style.overflowWrap = 'anywhere';
-        el.style.wordBreak = 'break-word';
-        el.style.fontSize = `${floorPt}pt`;
-      }
     }
 
     let resultHtml = '';
