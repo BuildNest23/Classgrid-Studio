@@ -66,23 +66,12 @@ const MainContent: React.FC = () => {
     return () => window.removeEventListener('afterprint', handleAfterPrint);
   }, []);
 
-  // Android back button: close topmost overlay first, then navigate back through visited tabs
-  const tabStack = useRef<string[]>([]);
-  const goingBack = useRef(false);
+  // Android back button: close the topmost pop-up first; then go to the main tab; then close the app.
+  // No history of visited tabs is kept.
   const tabRef = useRef(activeTab);
   const modeRef = useRef(mode);
   tabRef.current = activeTab;
   modeRef.current = mode;
-
-  useEffect(() => {
-    if (goingBack.current) {
-      goingBack.current = false;
-      return;
-    }
-    const st = tabStack.current;
-    if (st[st.length - 1] !== activeTab) st.push(activeTab);
-    if (st.length > 30) st.shift();
-  }, [activeTab]);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
@@ -99,13 +88,6 @@ const MainContent: React.FC = () => {
         return;
       }
       const home = modeRef.current === 'teacher' ? 'dashboard' : 'board';
-      const st = tabStack.current;
-      if (st.length > 1) {
-        st.pop();
-        goingBack.current = true;
-        setActiveTab(st[st.length - 1] as any);
-        return;
-      }
       if (tabRef.current !== home) {
         setActiveTab(home as any);
         return;
