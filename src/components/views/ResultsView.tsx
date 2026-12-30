@@ -23,7 +23,6 @@ import { triggerPrint, savePdfToDownloads } from '../../utils/printEngine';
 import { exportFileBlob } from '../../utils/nativeFileExport';
 import { buildResultsAiFile, planResultsImport } from '../../utils/aiExchange';
 import { ELECTIVE_GROUPS, nominalTotalMax, hasElectives } from '../../utils/electives';
-import { ELECTIVE_GROUPS, nominalTotalMax, hasElectives } from '../../utils/electives';
 import {
   detectKind,
   readResultsSheet,
