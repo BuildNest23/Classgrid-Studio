@@ -1,6 +1,6 @@
 import { AppData, Assessment, PrintSizeKey, Student } from '../types';
 import { esc, ordinal, PRINT_SIZES, sessionParts } from './helpers';
-import { visibleSubjects } from './electives';
+import { visibleSubjects, totalMaxLabel } from './electives';
 import { WatermarkSettings, loadWatermark, watermarkActive, watermarkHTML } from './logoWatermark';
 import { computePrintTableLayout, PrintColumnSpec } from './printTableLayout';
 
@@ -270,7 +270,7 @@ export function buildClassResultHTML(
   const failNote = c.style === 'a' ? 'Failed marks shown in red' : 'Failed marks underlined';
   return `<div class="print-sheet ps2 ps2-${c.style} ${pageClass(layout.orientation)}">
     ${headerHTML(c, 'Class Result Sheet')}
-    ${infoBarHTML([`Pass mark: ${passPct}%`, `Total max: ${c.totalMax}`, `Students: ${data.students.length}`, failNote, ...(hasManualPass(c) ? ['✱ Passed manually'] : [])])}
+    ${infoBarHTML([`Pass mark: ${passPct}%`, `Total max: ${totalMaxLabel(c.asmt)}`, `Students: ${data.students.length}`, failNote, ...(hasManualPass(c) ? ['✱ Passed manually'] : [])])}
     <table class="ps2-table ps2-res">
       <thead><tr>
         <th style="width:${rollPct}%">Roll</th>
@@ -319,7 +319,7 @@ export function buildCompactMarksSheetHTML(
   const safety = 4;
 
   const cols = [...asmt.subjects.map(s => s.name), 'Total', ...(o.pct ? ['%age'] : [])];
-  const maxes = [...asmt.subjects.map(s => (Number(s.max) > 0 ? String(s.max) : '')), c.totalMax > 0 ? String(c.totalMax) : '', ...(o.pct ? [''] : [])];
+  const maxes = [...asmt.subjects.map(s => (Number(s.max) > 0 ? String(s.max) : '')), c.totalMax > 0 ? totalMaxLabel(asmt, '/') : '', ...(o.pct ? [''] : [])];
 
   // Columns: roll, name (longest name on one line), equal boxes for the rest
   const longest = students.reduce((m, s) => Math.max(m, String(s.name || '').length), 4);
@@ -439,14 +439,14 @@ export function buildBlankMarksSheetHTML(
     .join('');
   return `<div class="print-sheet ps2 ps2-${c.style} ${pageClass(layout.orientation)}">
     ${headerHTML(c, 'Marks Sheet')}
-    ${infoBarHTML([`Total max: ${c.totalMax}`, `Students: ${students.length}`])}
+    ${infoBarHTML([`Total max: ${totalMaxLabel(c.asmt)}`, `Students: ${students.length}`])}
     <style>.print-sheet.ps2 .ps2-table.ps2-hand th,.print-sheet.ps2 .ps2-table.ps2-hand td{border:0.25mm solid #777 !important}</style>
     <table class="ps2-table ps2-res ps2-hand">
       <thead><tr>
         <th style="width:6.5%">Roll</th>
         <th class="name" style="width:${layout.namePct}%">Name</th>
         ${headCells}
-        <th style="width:9.5%">Total<br><span class="ps2-th-max">(${c.totalMax})</span></th>
+        <th style="width:9.5%">Total<br><span class="ps2-th-max">(${totalMaxLabel(c.asmt)})</span></th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
@@ -632,7 +632,7 @@ export function buildBlankReportCardHTML(c: ResultPrintCtx): string {
         <tbody>${subRows}</tbody>
       </table></div>
       <div class="ps2-summary">
-        ${box('Total', `<small> / ${c.totalMax}</small>`)}
+        ${box('Total', `<small> / ${totalMaxLabel(asmt)}</small>`)}
         ${box('Percentage')}
         ${box('Rank')}
         ${box('Result')}
@@ -710,7 +710,7 @@ export function buildMeritListHTML(
 
   return `<div class="print-sheet ps2 ps2-${c.style} ${pageClass(ori)}">
     ${headerHTML(c, 'Merit List')}
-    ${infoBarHTML(['Ranked by total marks', `Pass mark: ${passPct}%`, `Total max: ${c.totalMax}`, `Students: ${data.students.length}`, ...(hasManualPass(c) ? ['✱ Passed manually'] : [])])}
+    ${infoBarHTML(['Ranked by total marks', `Pass mark: ${passPct}%`, `Total max: ${totalMaxLabel(c.asmt)}`, `Students: ${data.students.length}`, ...(hasManualPass(c) ? ['✱ Passed manually'] : [])])}
     <table class="ps2-table ps2-merit">
       <thead><tr>
         <th style="width:${layout.widthsPct[0]}%">Rank</th>

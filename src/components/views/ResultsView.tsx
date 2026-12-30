@@ -22,7 +22,7 @@ import { previewPrint } from '../../utils/printPreviewBus';
 import { triggerPrint, savePdfToDownloads } from '../../utils/printEngine';
 import { exportFileBlob } from '../../utils/nativeFileExport';
 import { buildResultsAiFile, planResultsImport } from '../../utils/aiExchange';
-import { ELECTIVE_GROUPS, nominalTotalMax, hasElectives } from '../../utils/electives';
+import { ELECTIVE_GROUPS, nominalTotalMax, hasElectives, totalMaxLabel } from '../../utils/electives';
 import {
   detectKind,
   readResultsSheet,
@@ -349,7 +349,7 @@ export const ResultsView: React.FC = () => {
                       <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-stone-700 dark:group-hover:text-stone-200 shrink-0 mt-0.5 transition-transform group-hover:translate-x-0.5" />
                     </div>
                     <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 font-mono-num">
-                      {a.subjects.length} {a.subjects.length === 1 ? 'subject' : 'subjects'} · Max {totalMax} · Pass {a.passPercent}%
+                      {a.subjects.length} {a.subjects.length === 1 ? 'subject' : 'subjects'} · Max {totalMaxLabel(a)} · Pass {a.passPercent}%
                     </p>
                   </div>
 
@@ -1071,7 +1071,7 @@ export const ResultsView: React.FC = () => {
               )}
             </div>
             <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 font-mono-num">
-              {data.className || 'Class'} · {activeAsmt.subjects.length} {activeAsmt.subjects.length === 1 ? 'subject' : 'subjects'} · Max {totalMax}
+              {data.className || 'Class'} · {activeAsmt.subjects.length} {activeAsmt.subjects.length === 1 ? 'subject' : 'subjects'} · Max {totalMaxLabel(activeAsmt)}
             </p>
           </div>
 
@@ -1190,7 +1190,7 @@ export const ResultsView: React.FC = () => {
           <div className="px-4 py-3.5">
             <div className="text-xs font-medium text-stone-500 dark:text-stone-400">Total max marks</div>
             <div className="mt-1 flex items-baseline gap-1.5 font-mono-num">
-              <span className="text-lg font-bold text-stone-900 dark:text-stone-50">{totalMax}</span>
+              <span className="text-lg font-bold text-stone-900 dark:text-stone-50">{totalMaxLabel(activeAsmt)}</span>
               <span className="text-xs text-stone-500 dark:text-stone-400">
                 across {activeAsmt.subjects.length} {activeAsmt.subjects.length === 1 ? 'subject' : 'subjects'}
               </span>
