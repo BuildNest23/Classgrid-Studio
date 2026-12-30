@@ -13,7 +13,6 @@ export function makeBaseData(): AppData {
     emisCode: "",
     section: "",
     academicYear: "",
-    sessionDisplay: "line",
     className: "",
     inchargeName: "",
     schoolLogo: "",
@@ -67,7 +66,6 @@ export function normalizeData(raw: unknown): AppData {
         fatherName: String(s.fatherName ?? ""),
         phone: String(s.phone ?? ""),
         address: String(s.address ?? ""),
-        occupation: String(s.occupation ?? ""),
         notes: String(s.notes ?? ""),
         createdAt: Number(s.createdAt) || 0 // 0 = unknown join date: counts for all past attendance
       };
@@ -103,8 +101,8 @@ export function normalizeData(raw: unknown): AppData {
         .map((x: Record<string, any>) => ({
           id: x.id ? String(x.id) : uid("asub"),
           name: String(x.name || "Subject"),
-          // 0 means "max marks not set yet" and must stay 0; only a missing or broken value gets the old default
-          max: x.max !== undefined && x.max !== null && x.max !== '' && Number.isFinite(Number(x.max)) && Number(x.max) >= 0 ? Number(x.max) : 100
+          max: Number(x.max) || 100,
+          ...(typeof x.elective === 'string' && x.elective.trim() ? { elective: x.elective.trim().slice(0, 4) } : {})
         })),
       createdAt: Number(a.createdAt) || Date.now(),
       // Keep the "Lock Grid" state (it was previously dropped on every load / undo / redo / import)
@@ -144,9 +142,7 @@ export function normalizeData(raw: unknown): AppData {
           }
         }
       });
-      if (Object.keys(cleanDay).length > 0) {
-        dailyTests[dateKey] = cleanDay;
-      }
+      dailyTests[dateKey] = cleanDay;
     });
   }
 
@@ -181,7 +177,6 @@ export function normalizeData(raw: unknown): AppData {
     emisCode: typeof src.emisCode === "string" ? src.emisCode : "",
     section: typeof src.section === "string" ? src.section : "",
     academicYear: str(src.academicYear, base.academicYear),
-    sessionDisplay: src.sessionDisplay === "withClass" || src.sessionDisplay === "off" ? src.sessionDisplay : "line",
     className: str(src.className, base.className),
     inchargeName: str(src.inchargeName, base.inchargeName),
     schoolLogo: str(src.schoolLogo, base.schoolLogo),
@@ -197,16 +192,6 @@ export function normalizeData(raw: unknown): AppData {
     funds,
     fundPayments: isObj(src.fundPayments) ? src.fundPayments : {},
     dailyTests,
-    tools,
-    ...(typeof src.packageVersion === "number" && src.packageVersion > 0 ? { packageVersion: Math.floor(src.packageVersion) } : {}),
-    ...(typeof src.classId === "string" && src.classId ? { classId: src.classId } : {}),
-    ...(isObj(src.teacherLink) && typeof src.teacherLink.version === "number"
-      ? { teacherLink: {
-          version: src.teacherLink.version,
-          from: typeof src.teacherLink.from === "string" ? src.teacherLink.from : "",
-          receivedAt: Number(src.teacherLink.receivedAt) || 0,
-          ...(src.teacherLink.lastSentAt ? { lastSentAt: Number(src.teacherLink.lastSentAt) } : {}),
-        } }
-      : {}),
+    tools
   };
 }
